@@ -1,0 +1,11 @@
+backend/node_modules/
+backend/.env
+backend/vitals.db
+backend/vitals.db-*
+frontend/node_modules/
+backend/data/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+vitals/node_modules/

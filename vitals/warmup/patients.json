@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "name": "Avery Chen",
+    "birthYear": 1985,
+    "condition": "Seasonal allergies",
+    "readings": [
+      {
+        "systolic": 128,
+        "diastolic": 82,
+        "heartRate": 72
+      },
+      {
+        "systolic": 142,
+        "diastolic": 88,
+        "heartRate": 76
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Jordan Rivera",
+    "birthYear": 1992,
+    "condition": "Asthma",
+    "readings": [
+      {
+        "systolic": 118,
+        "diastolic": 76,
+        "heartRate": 68
+      },
+      {
+        "systolic": 122,
+        "diastolic": 78,
+        "heartRate": 70
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Morgan Patel",
+    "birthYear": 1978,
+    "condition": "Migraine",
+    "readings": [
+      {
+        "systolic": 145,
+        "diastolic": 91,
+        "heartRate": 84
+      },
+      {
+        "systolic": 138,
+        "diastolic": 86,
+        "heartRate": 80
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Riley Thompson",
+    "birthYear": 2001,
+    "condition": "Eczema",
+    "readings": [
+      {
+        "systolic": 110,
+        "diastolic": 70,
+        "heartRate": 64
+      },
+      {
+        "systolic": 114,
+        "diastolic": 72,
+        "heartRate": 66
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Casey Brooks",
+    "birthYear": 1969,
+    "condition": "Arthritis",
+    "readings": [
+      {
+        "systolic": 136,
+        "diastolic": 84,
+        "heartRate": 78
+      },
+      {
+        "systolic": 140,
+        "diastolic": 88,
+        "heartRate": 82
+      }
+    ]
+  }
+]

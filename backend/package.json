@@ -1,0 +1,16 @@
+{
+  "name": "vitals-tracker-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:reset": "node reset-db.js",
+    "dev": "node --env-file=.env --watch server.js",
+    "start": "node --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
