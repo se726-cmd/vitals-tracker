@@ -36,6 +36,16 @@ Open the Vite URL (normally `http://127.0.0.1:5173`). Create an account on the s
 
 Patient examples and starter readings are shared synthetic demo records. New readings and dashboard measurements are attached to the signed-in account; row-level security prevents other accounts from reading or deleting them. Existing data in `backend/vitals.db` is **not** uploaded or migrated.
 
+## Import readings from the earlier local database
+
+The local SQLite database is not uploaded automatically. To export readings that are not already part of the shared synthetic starter dataset, run this from the project root (replace the database path if needed):
+
+```sh
+node backend/export-local-readings.js "/path/to/backend/vitals.db" > ~/Desktop/vitals-local-import.json
+```
+
+Sign in to the published app with the Supabase account that should own the readings, choose **Import local readings**, and select `vitals-local-import.json`. The importer checks patient IDs and reading values, skips exact duplicates, and attaches imported readings to the signed-in account. Keep the export file private and delete it when the import is complete.
+
 ## Publish on GitHub Pages
 
 1. In GitHub repository **Settings → Secrets and variables → Actions → Variables**, add:

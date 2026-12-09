@@ -15,6 +15,10 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  refreshKey: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const readings = ref([]);
@@ -71,7 +75,7 @@ function exportReadingsCsv() {
 }
 
 watch(
-  () => [props.patient?.id, retryCount.value],
+  () => [props.patient?.id, props.refreshKey, retryCount.value],
   async ([patientId], previousValue, onCleanup) => {
     readings.value = [];
     errorMessage.value = '';

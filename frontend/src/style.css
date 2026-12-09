@@ -158,6 +158,7 @@ tr:hover .delete-button, .delete-button:focus-visible { opacity: 1; }
 .footer-heart { color: #c78379; }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -10px 0 16px; padding: 10px 12px; border-radius: 7px; font-size: 10px; }
 .notice-error { background: #fbf1ef; color: #96584e; }
+.notice-success { background: #eef7f1; color: #477761; }
 .notice button { border: 0; background: none; color: inherit; font-size: 10px; font-weight: 600; text-decoration: underline; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .patient-workspace { display: grid; grid-template-columns: minmax(210px, .75fr) minmax(0, 1.8fr); gap: 15px; margin-top: 16px; }

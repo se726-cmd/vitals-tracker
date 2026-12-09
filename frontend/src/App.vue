@@ -4,6 +4,7 @@ import DrugSearch from './DrugSearch.vue';
 import LoginPage from './LoginPage.vue';
 import PatientDetail from './PatientDetail.vue';
 import PatientList from './PatientList.vue';
+import { findUnimportedLocalReadings, parseLocalReadingsExport } from './local-reading-import.js';
 import { getSupabaseClient } from './supabase.js';
 
 const types = [
@@ -32,6 +33,11 @@ const patientsError = ref('');
 const formError = ref('');
 const isSaving = ref(false);
 const deletingId = ref(null);
+const localImportInput = ref(null);
+const isImportingLocalReadings = ref(false);
+const localImportMessage = ref('');
+const localImportError = ref('');
+const localImportRefreshKey = ref(0);
 const form = ref({ type: 'blood_pressure', value: '', secondaryValue: '', recordedAt: toLocalDateTime(), note: '' });
 const userInitials = computed(() =>
   currentUsername.value
@@ -179,6 +185,56 @@ async function loadPatients() {
   }
 }
 
+function openLocalReadingsImport() {
+  localImportMessage.value = '';
+  localImportError.value = '';
+  localImportInput.value?.click();
+}
+
+async function importLocalReadings(event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+
+  isImportingLocalReadings.value = true;
+  localImportMessage.value = '';
+  localImportError.value = '';
+  try {
+    if (file.size > 1_000_000) {
+      throw new Error('The export file is larger than 1 MB.');
+    }
+
+    const readings = parseLocalReadingsExport(
+      await file.text(),
+      patients.value.map(({ id }) => id),
+    );
+    const { data: existingReadings, error: existingError } = await getSupabaseClient()
+      .from('readings')
+      .select('patient_id, time_taken, systolic, diastolic, heart_rate, glucose_mg_dl, note');
+    if (existingError) throw existingError;
+    if (!Array.isArray(existingReadings)) {
+      throw new Error('Supabase returned readings in an unexpected format.');
+    }
+
+    const newReadings = findUnimportedLocalReadings(readings, existingReadings);
+    if (!newReadings.length) {
+      localImportMessage.value = 'There are no new readings to import; matching entries are already in your account.';
+      return;
+    }
+
+    const { error } = await getSupabaseClient().from('readings').insert(newReadings);
+    if (error) throw error;
+
+    await loadPatients();
+    localImportRefreshKey.value += 1;
+    localImportMessage.value = `Imported ${newReadings.length} reading${newReadings.length === 1 ? '' : 's'} into ${currentUsername.value}.`;
+  } catch (error) {
+    localImportError.value = error.message || 'Could not import the local readings.';
+  } finally {
+    isImportingLocalReadings.value = false;
+  }
+}
+
 function selectPatient(patient) {
   selectedPatient.value = patient;
 }
@@ -262,6 +318,8 @@ async function logout() {
   measurements.value = [];
   patients.value = [];
   selectedPatient.value = null;
+  localImportMessage.value = '';
+  localImportError.value = '';
   isModalOpen.value = false;
   currentUsername.value = '';
   isAuthenticated.value = false;
@@ -397,6 +455,23 @@ onMounted(checkSession);
         <div class="breadcrumb"><span>My health</span><span class="breadcrumb-slash">/</span><strong>Overview</strong></div>
         <div class="topbar-actions">
           <span class="today-label">{{ formatDate(new Date(), { weekday: 'short', month: 'short', day: 'numeric' }) }}</span>
+          <button
+            class="button button-secondary"
+            type="button"
+            :disabled="isImportingLocalReadings || isPatientsLoading || Boolean(patientsError)"
+            :title="`Import readings into ${currentUsername}`"
+            @click="openLocalReadingsImport"
+          >
+            {{ isImportingLocalReadings ? 'Importing…' : 'Import local readings' }}
+          </button>
+          <input
+            ref="localImportInput"
+            class="sr-only"
+            type="file"
+            accept=".json,application/json"
+            aria-label="Choose a Vitals Tracker local readings export"
+            @change="importLocalReadings"
+          />
           <button class="button button-secondary" type="button" @click="logout">Sign out</button>
           <button class="button button-primary" type="button" @click="openModal">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -422,6 +497,14 @@ onMounted(checkSession);
         <div v-if="errorMessage" class="notice notice-error" role="alert">
           <span>{{ errorMessage }}</span>
           <button type="button" @click="loadMeasurements">Try again</button>
+        </div>
+        <div v-if="localImportError" class="notice notice-error" role="alert">
+          <span>{{ localImportError }}</span>
+          <button type="button" @click="localImportError = ''">Dismiss</button>
+        </div>
+        <div v-if="localImportMessage" class="notice notice-success" role="status">
+          <span>{{ localImportMessage }}</span>
+          <button type="button" @click="localImportMessage = ''">Dismiss</button>
         </div>
 
         <section class="metric-grid" aria-label="Latest vital measurements">
@@ -567,7 +650,7 @@ onMounted(checkSession);
             @select="selectPatient"
             @retry="loadPatients"
           />
-          <PatientDetail :patient="selectedPatient" />
+          <PatientDetail :patient="selectedPatient" :refresh-key="localImportRefreshKey" />
         </section>
         <footer class="page-footer"><span>This demo uses synthetic data only and is not medical advice.</span><span>Made for your peace of mind <span class="footer-heart">♥</span></span></footer>
       </div>
