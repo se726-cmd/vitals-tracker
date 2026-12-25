@@ -75,9 +75,16 @@ create policy measurements_public_read
   on public.measurements for select to anon, authenticated
   using (owner_id is null);
 
+drop policy if exists measurements_public_insert on public.measurements;
+create policy measurements_public_insert
+  on public.measurements for insert to anon, authenticated
+  with check (owner_id is null);
+
 revoke all on public.patients, public.readings, public.measurements from anon, authenticated;
 grant select on public.patients, public.readings, public.measurements to anon, authenticated;
+grant insert on public.measurements to anon, authenticated;
 revoke all on sequence public.readings_id_seq, public.measurements_id_seq from anon, authenticated;
+grant usage, select on sequence public.measurements_id_seq to anon, authenticated;
 
 insert into public.patients (id, name, birth_year, condition) values
   (1, 'Morgan Lee', 1985, 'Seasonal asthma'),

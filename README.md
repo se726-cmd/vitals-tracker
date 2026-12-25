@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL (normally `http://127.0.0.1:5173`). The site immediately shows the shared synthetic demo records without a login.
+Open the Vite URL (normally `http://127.0.0.1:5173`). The site immediately shows the shared synthetic demo records without a login. Use **Add reading** to save a new synthetic measurement to the shared demo.
 
 Patient examples and starter readings are public synthetic demo records. Existing data in `backend/vitals.db` is **not** uploaded or migrated.
 
@@ -41,7 +41,7 @@ Patient examples and starter readings are public synthetic demo records. Existin
    https://se726-cmd.github.io/vitals-tracker/
    ```
 
-Anyone can open the site and view the synthetic demo records. The public demo is read-only.
+Anyone can open the site and view or add synthetic demo readings. Added readings are shared by everyone using the demo.
 
 ## Local Express/SQLite coursework API
 
