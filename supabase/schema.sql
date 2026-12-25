@@ -54,46 +54,30 @@ alter table public.readings enable row level security;
 alter table public.measurements enable row level security;
 
 drop policy if exists patients_authenticated_read on public.patients;
-create policy patients_authenticated_read
-  on public.patients for select to authenticated
+drop policy if exists patients_public_read on public.patients;
+create policy patients_public_read
+  on public.patients for select to anon, authenticated
   using (true);
 
 drop policy if exists readings_account_read on public.readings;
-create policy readings_account_read
-  on public.readings for select to authenticated
-  using (owner_id is null or owner_id = auth.uid());
-
 drop policy if exists readings_account_insert on public.readings;
-create policy readings_account_insert
-  on public.readings for insert to authenticated
-  with check (owner_id = auth.uid());
-
 drop policy if exists readings_account_delete on public.readings;
-create policy readings_account_delete
-  on public.readings for delete to authenticated
-  using (owner_id = auth.uid());
+drop policy if exists readings_public_read on public.readings;
+create policy readings_public_read
+  on public.readings for select to anon, authenticated
+  using (owner_id is null);
 
 drop policy if exists measurements_account_read on public.measurements;
-create policy measurements_account_read
-  on public.measurements for select to authenticated
-  using (owner_id is null or owner_id = auth.uid());
-
 drop policy if exists measurements_account_insert on public.measurements;
-create policy measurements_account_insert
-  on public.measurements for insert to authenticated
-  with check (owner_id = auth.uid());
-
 drop policy if exists measurements_account_delete on public.measurements;
-create policy measurements_account_delete
-  on public.measurements for delete to authenticated
-  using (owner_id = auth.uid());
+drop policy if exists measurements_public_read on public.measurements;
+create policy measurements_public_read
+  on public.measurements for select to anon, authenticated
+  using (owner_id is null);
 
 revoke all on public.patients, public.readings, public.measurements from anon, authenticated;
-grant select on public.patients to authenticated;
-grant select, insert, delete on public.readings, public.measurements to authenticated;
+grant select on public.patients, public.readings, public.measurements to anon, authenticated;
 revoke all on sequence public.readings_id_seq, public.measurements_id_seq from anon, authenticated;
-grant usage, select on sequence public.readings_id_seq, public.measurements_id_seq to authenticated;
-grant usage on schema public to authenticated;
 
 insert into public.patients (id, name, birth_year, condition) values
   (1, 'Morgan Lee', 1985, 'Seasonal asthma'),
